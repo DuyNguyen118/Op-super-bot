@@ -18,6 +18,8 @@ STANDARD_TAGS = set(
 )
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 CELL_BREAK = "\ue000"  # placeholder for <br> in table cells, replaced in _tidy
+# The promotional sentence that opens many closing paragraphs.
+ADVERT = re.compile(r"OptiSigns is (?:the|a) leader in \[digital signage software\]\([^)]*\)\.\s*")
 
 
 class _Converter(MarkdownConverter):
@@ -55,7 +57,7 @@ def html_to_markdown(html: str) -> str:
         table_infer_header=True,
         keep_inline_images_in=["td", "th", *HEADINGS],
     ).convert_soup(soup)
-    return _tidy(markdown)
+    return _tidy(ADVERT.sub("", markdown))
 
 
 def _remove_junk(soup):

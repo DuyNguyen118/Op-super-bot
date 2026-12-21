@@ -56,6 +56,14 @@ def test_related_articles_are_removed_but_later_text_stays(intro):
     assert convert(html) == "- [Use](#Use)\n\n### All done"
 
 
+def test_advert_is_removed_but_support_contact_stays():
+    html = (
+        '<p>OptiSigns is the leader in <a href="https://h.example/">digital signage software</a>. '
+        "If you have questions, contact support.</p>"
+    )
+    assert convert(html) == "If you have questions, contact support."
+
+
 def test_embedded_video_becomes_link():
     html = '<iframe src="//www.youtube.com/embed/abc"></iframe>'
     assert convert(html) == "[Video](https://www.youtube.com/embed/abc)"
