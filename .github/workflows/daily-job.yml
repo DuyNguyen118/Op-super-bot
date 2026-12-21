@@ -1,0 +1,57 @@
+name: Daily job
+
+on:
+  schedule:
+    - cron: "0 1 * * *" # every day at 01:00 UTC (08:00 in Vietnam)
+  workflow_dispatch: # adds a "Run workflow" button for manual runs
+
+permissions:
+  contents: write # needed to publish logs to the job-logs branch
+
+concurrency: daily-job # never run two syncs at the same time
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build -t main.py .
+
+      - name: Scrape and upload changes
+        shell: bash # turns on pipefail, so a failed job is not hidden by tee
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: docker run --name job -e API_KEY main.py 2>&1 | tee job.log
+
+      - name: Copy the Markdown files out of the container
+        if: always()
+        run: docker cp job:/app/articles articles
+
+      - name: Save the last run
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: last-run
+          path: |
+            job.log
+            articles/
+
+      - name: Publish the log
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin job-logs:job-logs; then
+            git worktree add ../logs job-logs
+          else
+            git worktree add --orphan -b job-logs ../logs
+          fi
+          cp job.log ../logs/latest.log
+          cp job.log "../logs/$(date -u +%Y-%m-%d_%H%M).log"
+          cd ../logs
+          git add .
+          git commit -m "Log of run ${{ github.run_number }}"
+          git push origin job-logs
