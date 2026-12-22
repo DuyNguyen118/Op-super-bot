@@ -2,7 +2,7 @@ name: Daily job
 
 on:
   schedule:
-    - cron: "0 1 * * *" # every day at 01:00 UTC (08:00 in Vietnam)
+    - cron: "0 5 * * *" # every day at 05:00 UTC (12:00 in Vietnam)
   workflow_dispatch: # adds a "Run workflow" button for manual runs
 
 permissions:
