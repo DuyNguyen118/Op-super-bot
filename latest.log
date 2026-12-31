@@ -1,3 +1,3 @@
-2026-12-30 10:58:52,667 INFO Scraped 403 articles
-2026-12-30 10:59:01,244 INFO Embedded 1 files as about 4 chunks
-2026-12-30 10:59:01,244 INFO Done: added=0 updated=1 skipped=402 removed=0 failed=0
+2026-12-31 11:19:33,781 INFO Scraped 404 articles
+2026-12-31 11:19:43,305 INFO Embedded 4 files as about 14 chunks
+2026-12-31 11:19:43,305 INFO Done: added=1 updated=3 skipped=400 removed=0 failed=0
